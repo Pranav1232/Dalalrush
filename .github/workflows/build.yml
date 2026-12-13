@@ -1,0 +1,39 @@
+name: Build APK
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Make app
+        run: |
+          mkdir www assets
+          cp index.html manifest.json sw.js icon-192.png icon-512.png www/
+          cp icon-512.png assets/icon-only.png
+          cp icon-512.png assets/icon-foreground.png
+          npm init -y
+          npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npx cap init "Dalal Rush" com.pranav.dalalrush --web-dir=www
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#0d1020' --iconBackgroundColorDark '#0d1020' || true
+          npx cap sync android
+      - name: Build
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Dalal-Rush.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Dalal Rush APK
+          files: Dalal-Rush.apk
