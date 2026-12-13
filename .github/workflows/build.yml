@@ -16,15 +16,14 @@ jobs:
           java-version: 21
       - name: Make app
         run: |
-          mkdir www assets
+          mkdir www
           cp index.html manifest.json sw.js icon-192.png icon-512.png www/
-          cp icon-512.png assets/icon-only.png
-          cp icon-512.png assets/icon-foreground.png
           npm init -y
-          npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npm i @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Dalal Rush" com.pranav.dalalrush --web-dir=www
           npx cap add android
-          npx capacitor-assets generate --android --iconBackgroundColor '#0d1020' --iconBackgroundColorDark '#0d1020' || true
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for d in android/app/src/main/res/mipmap-*; do cp icon-512.png $d/ic_launcher.png; cp icon-512.png $d/ic_launcher_round.png; done
           npx cap sync android
       - name: Build
         run: |
